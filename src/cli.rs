@@ -1,8 +1,6 @@
 use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
-use crate::provider::ModelProvider;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Mode {
     Plan,
@@ -145,16 +143,21 @@ fn execute_prompt(cwd: &std::path::Path, mode: Mode, prompt: &str) -> anyhow::Re
         config.model.base_url,
         std::env::var("NIRMAAN_API_KEY").ok(),
     );
-    let result = runtime.block_on(provider.chat(crate::provider::ChatRequest {
-        model: config.model.model,
-        messages: vec![crate::provider::ChatMessage {
-            role: "user".into(),
-            content: prompt.into(),
-        }],
-    }));
+    let result = runtime.block_on(crate::runtime::run(
+        &provider,
+        cwd,
+        mode,
+        &config.model.model,
+        prompt,
+    ));
 
     match result {
-        Ok(response) => println!("{}", response.content),
+        Ok(outcome) => {
+            for step in &outcome.steps {
+                println!("{}: {}", step.status, step.summary);
+            }
+            println!("{}", outcome.final_text);
+        }
         Err(error) => {
             return Err(anyhow::anyhow!(
                 "Provider request failed: {error}\nRetry only after checking the provider URL, model, and credentials."
