@@ -12,7 +12,7 @@ Nirmaan is in Milestone 1: project foundation.
 | 3 - Providers | In progress | Provider trait, 30-second timeout, secret redaction, and OpenAI-compatible parsing/mock smoke test |
 | 4 - Tools and permissions | In progress | Workspace, traversal, symlink, command, and policy tests pass; CLI diagnostics added |
 | 5 - Agent loop | In progress | Provider/tool loop, task steps, safety limits, and mode policy tests pass |
-| 6 - Context, memory, skills | Planned | Exclusion and skill safety tests pass |
+| 6 - Context, memory, skills | In progress | Project discovery, secret-safe memory, skill precedence, and parser tests pass |
 | 7 - Web research | Planned | Tavily, Firecrawl, and Brave adapters follow official APIs |
 | 8 - Git and GitHub | Planned | Local fixture workflows pass |
 | 9 - Subagents | Planned | Concurrency limits and conflict ownership verified |

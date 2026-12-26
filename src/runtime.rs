@@ -65,7 +65,7 @@ where
     let mut messages = vec![
         ChatMessage {
             role: "system".into(),
-            content: system_prompt(mode),
+            content: system_prompt(mode, cwd),
         },
         ChatMessage {
             role: "user".into(),
@@ -140,13 +140,37 @@ where
     })
 }
 
-fn system_prompt(mode: Mode) -> String {
+fn system_prompt(mode: Mode, cwd: &std::path::Path) -> String {
+    let context = crate::context::discover(cwd);
+    let languages = context
+        .languages
+        .iter()
+        .map(|(language, count)| format!("{language}={count}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let important = context.important_files.join(", ");
+    let relevant = crate::context::relevant_files(cwd, 5)
+        .iter()
+        .filter_map(|path| path.strip_prefix(cwd).ok())
+        .map(|path| path.display().to_string())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let memory = crate::memory::read(cwd)
+        .ok()
+        .flatten()
+        .map(|memory| format!("\nProject memory:\n{}", memory.content))
+        .unwrap_or_default();
     format!(
         "You are Nirmaan, a coding agent. Current mode: {mode:?}. Use only these tool calls as JSON with no extra text:\n\
          {{\"tool\":\"read_file\",\"path\":\"relative/path\"}}\n\
          {{\"tool\":\"search\",\"pattern\":\"text\"}}\n\
          {{\"tool\":\"run_command\",\"command\":\"safe command\"}}\n\
-         Otherwise answer as plain text. Plan mode is read-only; Interactive requires approval for commands; Autonomous may run only routine commands."
+         Otherwise answer as plain text. Plan mode is read-only; Interactive requires approval for commands; Autonomous may run only routine commands.\n\
+         Project context: {} files; languages: {}; important files: {}; relevant files: {}{memory}",
+        context.file_count,
+        languages,
+        important,
+        relevant
     )
 }
 

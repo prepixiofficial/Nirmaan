@@ -42,6 +42,16 @@ pub fn init_project(cwd: &Path) -> anyhow::Result<()> {
     if !config_path.exists() {
         std::fs::write(&config_path, toml::to_string_pretty(&Config::default())?)?;
     }
+    let gitignore = cwd.join(".gitignore");
+    let ignore_line = ".nirmaan/memory/\n";
+    if gitignore.is_file() {
+        let existing = std::fs::read_to_string(&gitignore)?;
+        if !existing.lines().any(|line| line == ".nirmaan/memory/") {
+            std::fs::write(&gitignore, format!("{existing}{ignore_line}"))?;
+        }
+    } else {
+        std::fs::write(&gitignore, ignore_line)?;
+    }
     println!(
         "Initialized Nirmaan configuration at {}",
         config_path.display()
@@ -79,6 +89,10 @@ mod tests {
         assert!(root.path().join(".nirmaan/config.toml").is_file());
         assert!(root.path().join(".nirmaan/memory").is_dir());
         assert!(root.path().join(".nirmaan/skills").is_dir());
+        assert!(std::fs::read_to_string(root.path().join(".gitignore"))
+            .unwrap()
+            .lines()
+            .any(|line| line == ".nirmaan/memory/"));
 
         let config = Config::load(&root.path().join(".nirmaan/config.toml"))
             .unwrap()

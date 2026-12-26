@@ -45,6 +45,12 @@ pub enum Commands {
     Doctor,
     /// Inspect controlled tool capabilities and policies
     Tools,
+    /// Inspect or clear project memory
+    Memory {
+        /// Remove project memory
+        #[arg(long)]
+        clear: bool,
+    },
 }
 
 pub fn run() -> anyhow::Result<()> {
@@ -58,12 +64,10 @@ pub fn run() -> anyhow::Result<()> {
         Some(Commands::Init) => crate::config::init_project(&cwd),
         Some(Commands::Config) => crate::config::show_config(&cwd),
         Some(Commands::Models) => crate::config::show_models(),
-        Some(Commands::Skills) => {
-            println!("Built-in skills: none in this experimental release");
-            Ok(())
-        }
+        Some(Commands::Skills) => crate::skills::show_skills(&cwd),
         Some(Commands::Doctor) => crate::platform::doctor(&cwd),
         Some(Commands::Tools) => show_tools(&cwd, mode),
+        Some(Commands::Memory { clear }) => show_memory(&cwd, clear),
         None => {
             if let Some(prompt) = cli.prompt {
                 execute_prompt(&cwd, mode, &prompt)
@@ -117,6 +121,29 @@ fn show_tools(cwd: &std::path::Path, mode: Mode) -> anyhow::Result<()> {
             output.stderr.len()
         ),
         Err(error) => println!("Rust probe: {error}"),
+    }
+    Ok(())
+}
+
+fn show_memory(cwd: &std::path::Path, clear: bool) -> anyhow::Result<()> {
+    if clear {
+        crate::memory::clear(cwd)?;
+        println!("Project memory cleared.");
+        return Ok(());
+    }
+
+    match crate::memory::read(cwd)? {
+        Some(memory) => {
+            println!("Project memory: {}", memory.path.display());
+            println!("{}", memory.content);
+        }
+        None => {
+            let path = crate::memory::write(
+                cwd,
+                "# Project memory\n\nAdd durable project conventions and architecture notes here.\n",
+            )?;
+            println!("Initialized project memory: {}", path.display());
+        }
     }
     Ok(())
 }
