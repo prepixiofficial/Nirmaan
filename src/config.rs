@@ -4,6 +4,8 @@ use std::path::Path;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
     pub model: ModelConfig,
+    #[serde(default)]
+    pub search: SearchConfig,
 }
 
 impl Default for Config {
@@ -14,6 +16,7 @@ impl Default for Config {
                 model: String::new(),
                 base_url: "http://localhost:11434/v1".into(),
             },
+            search: SearchConfig::default(),
         }
     }
 }
@@ -23,6 +26,19 @@ pub struct ModelConfig {
     pub provider: String,
     pub model: String,
     pub base_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SearchConfig {
+    pub provider: String,
+}
+
+impl Default for SearchConfig {
+    fn default() -> Self {
+        Self {
+            provider: "tavily".into(),
+        }
+    }
 }
 
 impl Config {
@@ -42,6 +58,16 @@ pub fn init_project(cwd: &Path) -> anyhow::Result<()> {
     if !config_path.exists() {
         std::fs::write(&config_path, toml::to_string_pretty(&Config::default())?)?;
     }
+    let gitignore = cwd.join(".gitignore");
+    let ignore_line = ".nirmaan/memory/\n";
+    if gitignore.is_file() {
+        let existing = std::fs::read_to_string(&gitignore)?;
+        if !existing.lines().any(|line| line == ".nirmaan/memory/") {
+            std::fs::write(&gitignore, format!("{existing}{ignore_line}"))?;
+        }
+    } else {
+        std::fs::write(&gitignore, ignore_line)?;
+    }
     println!(
         "Initialized Nirmaan configuration at {}",
         config_path.display()
@@ -59,9 +85,10 @@ pub fn show_config(cwd: &Path) -> anyhow::Result<()> {
 }
 
 pub fn show_models() -> anyhow::Result<()> {
-    println!("Configured providers: openai-compatible");
+    println!("Provider: openai-compatible (experimental)");
     println!("Set provider, model, and base_url in .nirmaan/config.toml.");
-    println!("API keys are not read or stored by this experimental release.");
+    println!("Set NIRMAAN_API_KEY in the environment for bearer authentication.");
+    println!("This interface does not persist API keys.");
     Ok(())
 }
 
@@ -78,6 +105,10 @@ mod tests {
         assert!(root.path().join(".nirmaan/config.toml").is_file());
         assert!(root.path().join(".nirmaan/memory").is_dir());
         assert!(root.path().join(".nirmaan/skills").is_dir());
+        assert!(std::fs::read_to_string(root.path().join(".gitignore"))
+            .unwrap()
+            .lines()
+            .any(|line| line == ".nirmaan/memory/"));
 
         let config = Config::load(&root.path().join(".nirmaan/config.toml"))
             .unwrap()
