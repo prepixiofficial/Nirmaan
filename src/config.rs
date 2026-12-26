@@ -4,6 +4,8 @@ use std::path::Path;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
     pub model: ModelConfig,
+    #[serde(default)]
+    pub search: SearchConfig,
 }
 
 impl Default for Config {
@@ -14,6 +16,7 @@ impl Default for Config {
                 model: String::new(),
                 base_url: "http://localhost:11434/v1".into(),
             },
+            search: SearchConfig::default(),
         }
     }
 }
@@ -23,6 +26,19 @@ pub struct ModelConfig {
     pub provider: String,
     pub model: String,
     pub base_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SearchConfig {
+    pub provider: String,
+}
+
+impl Default for SearchConfig {
+    fn default() -> Self {
+        Self {
+            provider: "tavily".into(),
+        }
+    }
 }
 
 impl Config {

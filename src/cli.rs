@@ -51,6 +51,19 @@ pub enum Commands {
         #[arg(long)]
         clear: bool,
     },
+    /// Search the web using a configured provider
+    Search {
+        /// Search query
+        query: String,
+        /// Limit result count
+        #[arg(short, long, default_value = "5")]
+        limit: usize,
+    },
+    /// Extract a webpage using a configured provider
+    Fetch {
+        /// Page URL
+        url: String,
+    },
 }
 
 pub fn run() -> anyhow::Result<()> {
@@ -68,6 +81,8 @@ pub fn run() -> anyhow::Result<()> {
         Some(Commands::Doctor) => crate::platform::doctor(&cwd),
         Some(Commands::Tools) => show_tools(&cwd, mode),
         Some(Commands::Memory { clear }) => show_memory(&cwd, clear),
+        Some(Commands::Search { query, limit }) => search_web(&cwd, &query, limit),
+        Some(Commands::Fetch { url }) => fetch_web(&cwd, &url),
         None => {
             if let Some(prompt) = cli.prompt {
                 execute_prompt(&cwd, mode, &prompt)
@@ -145,6 +160,42 @@ fn show_memory(cwd: &std::path::Path, clear: bool) -> anyhow::Result<()> {
             println!("Initialized project memory: {}", path.display());
         }
     }
+    Ok(())
+}
+
+fn search_web(cwd: &std::path::Path, query: &str, limit: usize) -> anyhow::Result<()> {
+    let provider_name = crate::config::Config::load(&cwd.join(".nirmaan/config.toml"))?
+        .map(|config| config.search.provider)
+        .unwrap_or_else(|| "tavily".into());
+    let provider_name = std::env::var("NIRMAAN_SEARCH_PROVIDER").unwrap_or(provider_name);
+    let provider = crate::web::provider_for(&provider_name)?;
+
+    let runtime = tokio::runtime::Runtime::new()?;
+    let results = runtime.block_on(crate::web::search(provider.as_ref(), query, limit))?;
+    if results.is_empty() {
+        println!("No search results.");
+        return Ok(());
+    }
+    for (index, result) in results.iter().enumerate() {
+        println!("{}. {}", index + 1, result.title);
+        println!("   {}", result.url);
+        if !result.snippet.is_empty() {
+            println!("   {}", result.snippet);
+        }
+    }
+    Ok(())
+}
+
+fn fetch_web(cwd: &std::path::Path, url: &str) -> anyhow::Result<()> {
+    let provider_name = crate::config::Config::load(&cwd.join(".nirmaan/config.toml"))?
+        .map(|config| config.search.provider)
+        .unwrap_or_else(|| "tavily".into());
+    let provider_name = std::env::var("NIRMAAN_SEARCH_PROVIDER").unwrap_or(provider_name);
+    let provider = crate::web::provider_for(&provider_name)?;
+    let runtime = tokio::runtime::Runtime::new()?;
+    let page = runtime.block_on(provider.as_ref().extract(url))?;
+    println!("Source: {}", page.url);
+    println!("{}", page.content);
     Ok(())
 }
 

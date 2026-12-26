@@ -39,9 +39,20 @@ configuration is implemented.
 provider = "openai-compatible"
 model = ""
 base_url = "http://localhost:11434/v1"
+
+[search]
+provider = "tavily"
 ```
 
 Set `NIRMAAN_API_KEY` to provide an API key to an OpenAI-compatible endpoint. The key is read only from the process environment and is never written to project configuration.
+
+Web search uses provider credentials from environment variables:
+
+- `TAVILY_API_KEY`
+- `FIRECRAWL_API_KEY`
+- `BRAVE_SEARCH_API_KEY`
+
+Override the configured provider with `NIRMAAN_SEARCH_PROVIDER`. Use `nirmaan search "query"` or `nirmaan fetch "https://example.com"`.
 
 ## Development
 
