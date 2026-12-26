@@ -59,9 +59,10 @@ pub fn show_config(cwd: &Path) -> anyhow::Result<()> {
 }
 
 pub fn show_models() -> anyhow::Result<()> {
-    println!("Configured providers: openai-compatible");
+    println!("Provider: openai-compatible (experimental)");
     println!("Set provider, model, and base_url in .nirmaan/config.toml.");
-    println!("API keys are not read or stored by this experimental release.");
+    println!("Set NIRMAAN_API_KEY in the environment for bearer authentication.");
+    println!("This interface does not persist API keys.");
     Ok(())
 }
 

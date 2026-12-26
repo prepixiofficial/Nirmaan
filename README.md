@@ -41,7 +41,7 @@ model = ""
 base_url = "http://localhost:11434/v1"
 ```
 
-API keys are not currently persisted or read. Provider execution will be added after the provider and credential interfaces are completed.
+Set `NIRMAAN_API_KEY` to provide an API key to an OpenAI-compatible endpoint. The key is read only from the process environment and is never written to project configuration.
 
 ## Development
 

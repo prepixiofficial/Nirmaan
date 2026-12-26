@@ -1,6 +1,8 @@
 use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
+use crate::provider::ModelProvider;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Mode {
     Plan,
@@ -63,10 +65,7 @@ pub fn run() -> anyhow::Result<()> {
         Some(Commands::Doctor) => crate::platform::doctor(&cwd),
         None => {
             if let Some(prompt) = cli.prompt {
-                println!("Nirmaan {mode:?} mode");
-                println!("Provider/model execution is not configured yet.");
-                println!("Prompt: {prompt}");
-                Ok(())
+                execute_prompt(&cwd, mode, &prompt)
             } else {
                 launch_tui(&cwd, mode)
             }
@@ -76,4 +75,45 @@ pub fn run() -> anyhow::Result<()> {
 
 fn launch_tui(cwd: &std::path::Path, mode: Mode) -> anyhow::Result<()> {
     crate::tui::run(cwd, mode)
+}
+
+fn execute_prompt(cwd: &std::path::Path, mode: Mode, prompt: &str) -> anyhow::Result<()> {
+    println!("Nirmaan {:?} mode", mode);
+
+    let config_path = cwd.join(".nirmaan/config.toml");
+    let config = match crate::config::Config::load(&config_path)? {
+        Some(config) => config,
+        None => {
+            println!("No project config found. Run `nirmaan init`.");
+            return Ok(());
+        }
+    };
+
+    if config.model.model.trim().is_empty() {
+        println!("No model selected. Set `[model].model` in .nirmaan/config.toml.");
+        return Ok(());
+    }
+
+    let runtime = tokio::runtime::Runtime::new()?;
+    let provider = crate::provider::OpenAiCompatibleProvider::new(
+        config.model.base_url,
+        std::env::var("NIRMAAN_API_KEY").ok(),
+    );
+    let result = runtime.block_on(provider.chat(crate::provider::ChatRequest {
+        model: config.model.model,
+        messages: vec![crate::provider::ChatMessage {
+            role: "user".into(),
+            content: prompt.into(),
+        }],
+    }));
+
+    match result {
+        Ok(response) => println!("{}", response.content),
+        Err(error) => {
+            return Err(anyhow::anyhow!(
+                "Provider request failed: {error}\nRetry only after checking the provider URL, model, and credentials."
+            ));
+        }
+    }
+    Ok(())
 }
