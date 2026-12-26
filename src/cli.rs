@@ -45,6 +45,8 @@ pub enum Commands {
     Skills,
     /// Diagnose the local installation
     Doctor,
+    /// Inspect controlled tool capabilities and policies
+    Tools,
 }
 
 pub fn run() -> anyhow::Result<()> {
@@ -63,6 +65,7 @@ pub fn run() -> anyhow::Result<()> {
             Ok(())
         }
         Some(Commands::Doctor) => crate::platform::doctor(&cwd),
+        Some(Commands::Tools) => show_tools(&cwd, mode),
         None => {
             if let Some(prompt) = cli.prompt {
                 execute_prompt(&cwd, mode, &prompt)
@@ -75,6 +78,49 @@ pub fn run() -> anyhow::Result<()> {
 
 fn launch_tui(cwd: &std::path::Path, mode: Mode) -> anyhow::Result<()> {
     crate::tui::run(cwd, mode)
+}
+
+fn show_tools(cwd: &std::path::Path, mode: Mode) -> anyhow::Result<()> {
+    println!("Controlled tools");
+    let workspace = crate::tools::Workspace::open(cwd)?;
+    println!("Workspace: {}", workspace.root().display());
+
+    let actions = [
+        crate::permission::Action::Read,
+        crate::permission::Action::Search,
+        crate::permission::Action::Write,
+        crate::permission::Action::Move,
+        crate::permission::Action::Delete,
+        crate::permission::Action::RunCommand,
+    ];
+    for action in actions {
+        println!(
+            "{:?}: {:?}",
+            action,
+            crate::permission::decision(mode, action)
+        );
+    }
+
+    if let Ok(manifest) = workspace.read_file(std::path::Path::new("Cargo.toml")) {
+        println!("Workspace manifest readable: {} bytes", manifest.len());
+    } else {
+        println!("Workspace manifest: unavailable");
+    }
+    match workspace.search("Nirmaan") {
+        Ok(matches) => println!("Nirmaan text matches: {}", matches.len()),
+        Err(error) => println!("Search unavailable: {error}"),
+    }
+
+    match crate::tools::run_command("rustc --version", cwd) {
+        Ok(output) => println!(
+            "Rust: {} (exit {:?}, stderr {} bytes)",
+            output.stdout.trim(),
+            output.exit_code,
+            output.stderr.len()
+        ),
+        Err(error) => println!("Rust probe: {error}"),
+    }
+    Ok(())
 }
 
 fn execute_prompt(cwd: &std::path::Path, mode: Mode, prompt: &str) -> anyhow::Result<()> {
