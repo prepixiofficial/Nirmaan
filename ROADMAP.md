@@ -1,0 +1,21 @@
+# Roadmap
+
+## Current status
+
+Nirmaan is in Milestone 1: project foundation.
+
+| Milestone | Status | Acceptance |
+|---|---|---|
+| 0 - Research and architecture | In progress | Research summary, architecture decisions, and risk register |
+| 1 - Foundation | In progress | Rust CLI builds, help/version, init, config, and doctor work |
+| 2 - Terminal interface | Planned | Narrow-terminal TUI smoke test |
+| 3 - Providers | Planned | Mock and real OpenAI-compatible calls tested |
+| 4 - Tools and permissions | Planned | Workspace, traversal, command, and approval tests pass |
+| 5 - Agent loop | Planned | Plan, interactive, and autonomous tool cycles verified |
+| 6 - Context, memory, skills | Planned | Exclusion and skill safety tests pass |
+| 7 - Web research | Planned | Tavily, Firecrawl, and Brave adapters follow official APIs |
+| 8 - Git and GitHub | Planned | Local fixture workflows pass |
+| 9 - Subagents | Planned | Concurrency limits and conflict ownership verified |
+| 10 - Cross-platform | Planned | Desktop and Android target checks documented |
+| 11 - Release | Planned | CI, release checksums, installer, and release notes pass |
+

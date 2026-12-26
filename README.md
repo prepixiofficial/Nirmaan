@@ -1,0 +1,51 @@
+# Nirmaan
+
+Nirmaan is an experimental, Rust-first terminal coding agent for Linux, macOS, Windows, and Termux. It is designed to provide controlled project assistance through a provider-independent model layer, explicit permissions, and portable tools.
+
+> Status: experimental foundation. The initial release is not feature-complete and must not be described as production-ready.
+
+## Quick start
+
+```bash
+cargo run -- --help
+cargo run -- doctor
+cargo run -- init
+cargo run -- config
+```
+
+One-shot usage:
+
+```bash
+cargo run -- --prompt "Explain this project"
+cargo run -- --mode plan --prompt "Plan a refactor"
+```
+
+Modes:
+
+- `plan`: read-only planning intent; no changes are executed
+- `interactive`: staged work with approval (default)
+- `autonomous`: routine authorized actions may continue until a safety boundary is reached
+
+## Project configuration
+
+`nirmaan init` creates `.nirmaan/config.toml`, `.nirmaan/memory/`, and `.nirmaan/skills/`. Project memory is local and private; do not commit secrets or credentials.
+
+```toml
+[model]
+provider = "openai-compatible"
+model = ""
+base_url = "http://localhost:11434/v1"
+```
+
+API keys are not currently persisted or read. Provider execution will be added after the provider and credential interfaces are completed.
+
+## Development
+
+```bash
+cargo fmt --all -- --check
+cargo test
+cargo clippy --all-targets --all-features -- -D warnings
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
+
