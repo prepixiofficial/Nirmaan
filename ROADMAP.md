@@ -8,7 +8,7 @@ Nirmaan is in Milestone 1: project foundation.
 |---|---|---|
 | 0 - Research and architecture | In progress | Research summary, architecture decisions, and risk register |
 | 1 - Foundation | Complete | Rust CLI builds, help/version, init, config, and doctor work; tests pass |
-| 2 - Terminal interface | Planned | Narrow-terminal TUI smoke test |
+| 2 - Terminal interface | In progress | Ratatui conversation, input, mode switching, and cancellation tests pass |
 | 3 - Providers | Planned | Mock and real OpenAI-compatible calls tested |
 | 4 - Tools and permissions | Planned | Workspace, traversal, command, and approval tests pass |
 | 5 - Agent loop | Planned | Plan, interactive, and autonomous tool cycles verified |

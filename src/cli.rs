@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
-#[derive(Debug, Clone, ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Mode {
     Plan,
     Interactive,
@@ -74,10 +74,6 @@ pub fn run() -> anyhow::Result<()> {
     }
 }
 
-fn launch_tui(_cwd: &std::path::Path, mode: Mode) -> anyhow::Result<()> {
-    println!("Nirmaan v{}", env!("CARGO_PKG_VERSION"));
-    println!("Surface: {:?}", mode);
-    println!("This experimental TUI is ready. Use --prompt for one-shot output or a subcommand.");
-    println!("Run `nirmaan --help` for commands.");
-    Ok(())
+fn launch_tui(cwd: &std::path::Path, mode: Mode) -> anyhow::Result<()> {
+    crate::tui::run(cwd, mode)
 }

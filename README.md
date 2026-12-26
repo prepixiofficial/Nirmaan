@@ -26,6 +26,10 @@ Modes:
 - `interactive`: staged work with approval (default)
 - `autonomous`: routine authorized actions may continue until a safety boundary is reached
 
+In the terminal interface, press Enter to submit a message, `Ctrl+M` to cycle modes,
+and `Esc` or `Ctrl+C` to exit. Provider execution is not available until provider
+configuration is implemented.
+
 ## Project configuration
 
 `nirmaan init` creates `.nirmaan/config.toml`, `.nirmaan/memory/`, and `.nirmaan/skills/`. Project memory is local and private; do not commit secrets or credentials.
